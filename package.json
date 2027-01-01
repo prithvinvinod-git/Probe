@@ -1,0 +1,36 @@
+{
+  "name": "probe-workspace",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Probe — local-first, script-owning AI Playwright workbench",
+  "license": "MIT",
+  "packageManager": "pnpm@10.13.1",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint && eslint .",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,json,md,yml,yaml}\"",
+    "dev": "turbo run dev --parallel",
+    "probe:doctor": "node packages/cli/dist/bin.js doctor --no-tui",
+    "probe": "node packages/cli/dist/bin.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.15.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "turbo": "^2.5.0",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^3.1.0"
+  }
+}
