@@ -4,6 +4,8 @@ import { render } from 'ink';
 import { runInit } from './commands/init.js';
 import { runDoctor } from './commands/doctor.js';
 import { runDashboard } from './commands/dashboard.js';
+import { runRun } from './commands/run.js';
+import { runReport } from './commands/report.js';
 import { registerStubs } from './commands/stubs.js';
 import { ShellView } from './tui/ShellView.js';
 
@@ -45,6 +47,34 @@ program
   .option('--open', 'open the dashboard in the default browser')
   .action(async (opts) => {
     await runDashboard(opts);
+  });
+
+program
+  .command('run')
+  .description('Run a Playwright spec (Phase 2) or full URL loop (Phase 5)')
+  .argument('[target]', 'spec file/dir, or URL for full loop (Phase 5)')
+  .option('--spec <path>', 'spec file or directory to execute')
+  .option('-c, --config <path>', 'path to probe.config.ts')
+  .option('--headed', 'run headed (visible browser)')
+  .option('--json', 'print JSON result')
+  .option('--workers <n>', 'Playwright workers')
+  .option('--retries <n>', 'Playwright retries')
+  .option('--timeout <ms>', 'per-test timeout in ms')
+  .option('--grep <pattern>', 'only run tests matching pattern')
+  .option('--frame-fps <n>', 'frame capture FPS for live view')
+  .action(async (target: string | undefined, opts) => {
+    process.exitCode = await runRun(target, opts);
+  });
+
+program
+  .command('report')
+  .description('Print or open the latest run report')
+  .argument('[runId]', 'run id (defaults to latest in .probe/artifacts)')
+  .option('--json', 'print report JSON')
+  .option('--open', 'open HTML report in default browser')
+  .option('--dir <dir>', 'artifacts directory to search')
+  .action(async (runId: string | undefined, opts) => {
+    process.exitCode = await runReport(runId, opts);
   });
 
 registerStubs(program);

@@ -78,10 +78,14 @@ export type ApprovalRequest = z.infer<typeof ApprovalRequestSchema>;
 
 export const RunRequestSchema = z.object({
   projectId: z.string(),
+  /** Target URL (Phase 5 full loop). */
   url: z.string().url().optional(),
+  /** Spec file or directory to execute directly (Phase 2 runner). */
+  spec: z.string().optional(),
   goal: z.string().optional(),
   yes: z.boolean().default(false),
   dryRun: z.boolean().default(false),
+  headed: z.boolean().default(false),
   format: z.enum(['json', 'junit', 'html']).default('json'),
 });
 export type RunRequest = z.infer<typeof RunRequestSchema>;

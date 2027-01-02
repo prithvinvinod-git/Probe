@@ -31,6 +31,7 @@
   "dependencies": {
     "@probe/core": "workspace:*",
     "@probe/db": "workspace:*",
+    "@probe/runner": "workspace:*",
     "@probe/shared": "workspace:*",
     "commander": "^13.1.0",
     "ink": "^5.0.1",

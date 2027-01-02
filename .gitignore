@@ -11,3 +11,6 @@ coverage/
 storageState*.json
 test-results/
 playwright-report/
+
+.agents/
+

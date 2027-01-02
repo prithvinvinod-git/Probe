@@ -11,12 +11,10 @@ const STUBS: StubSpec[] = [
   { name: 'scan', signature: '[url]', description: 'Crawl URL and index repo into AppMap + CodeGraph', phase: 'Phase 3 / 4' },
   { name: 'plan', signature: '[goal...]', description: 'Generate an approvable test plan', phase: 'Phase 5' },
   { name: 'gen', signature: '[goal...]', description: 'Generate Playwright .spec.ts files', phase: 'Phase 5' },
-  { name: 'run', signature: '<url>', description: 'Full loop: scan → plan → generate → run → report', phase: 'Phase 5' },
   { name: 'heal', signature: '', description: 'Propose and apply minimal fixes for failing specs', phase: 'Phase 6' },
   { name: 'review', signature: '', description: 'Review generated tests and triage failures', phase: 'Phase 6' },
   { name: 'auth', signature: '[name]', description: 'Capture login storageState for auth reuse', phase: 'Phase 8' },
-  { name: 'report', signature: '[id]', description: 'Open or print JUnit/HTML run reports', phase: 'Phase 2' },
-  { name: 'ci', signature: '', description: 'Non-interactive CI runner (JUnit/JSON output)', phase: 'Phase 2 / 5' },
+  { name: 'ci', signature: '', description: 'Non-interactive CI runner (JUnit/JSON output)', phase: 'Phase 5' },
   { name: 'mcp', signature: '', description: 'Expose Probe via MCP for external coding agents', phase: 'Phase 9' },
 ];
 

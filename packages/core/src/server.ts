@@ -15,6 +15,7 @@ import {
   RunRequestSchema,
   type HealthResponse,
 } from '@probe/contract';
+import { ProbeEventSchema } from '@probe/shared';
 import { loadProbeConfig } from './config.js';
 import { runDoctorChecks } from './doctor.js';
 import { Orchestrator } from './orchestrator.js';
@@ -115,7 +116,15 @@ export async function createServer(ctx: ServerContext): Promise<ProbeServer> {
     if (!parsed.success) return reply.code(400).send({ error: parsed.error.flatten() });
     const project = await projects.findById(parsed.data.projectId);
     if (!project) return reply.code(404).send({ error: 'Project not found' });
-    const run = await orchestrator.createRun(project.id, 'api', { goal: parsed.data.goal, url: parsed.data.url });
+    const run = await orchestrator.createRun(project.id, 'api', {
+      goal: parsed.data.goal,
+      url: parsed.data.url,
+      spec: parsed.data.spec,
+      yes: parsed.data.yes,
+      dryRun: parsed.data.dryRun,
+      headed: parsed.data.headed,
+      format: parsed.data.format,
+    });
     return reply.code(201).send({ run });
   });
 
@@ -154,6 +163,25 @@ export async function createServer(ctx: ServerContext): Promise<ProbeServer> {
     const unsubscribe = orchestrator.events.subscribe(runId, (event) => send(event));
     orchestrator.events.replay(runId, (event) => send(event));
     socket.on('close', () => unsubscribe());
+  });
+
+  // Event ingestion (used by Playwright reporter subprocess).
+  app.post<{ Params: { id: string } }>('/api/runs/:id/events', async (request, reply) => {
+    const parsed = ProbeEventSchema.safeParse(request.body);
+    if (!parsed.success) return reply.code(400).send({ error: parsed.error.flatten() });
+    if (parsed.data.runId !== request.params.id) {
+      return reply.code(400).send({ error: 'runId mismatch' });
+    }
+    orchestrator.emit(parsed.data);
+    return { ok: true };
+  });
+
+  // Cancellation (Phase 2): mark cancelled; runner process handles SIGTERM via CLI.
+  app.post<{ Params: { id: string } }>('/api/runs/:id/cancel', async (request, reply) => {
+    const run = await runs.findById(request.params.id);
+    if (!run) return reply.code(404).send({ error: 'Run not found' });
+    await orchestrator.finish(run.id, 'cancelled', { cancelledAt: new Date().toISOString() });
+    return { ok: true };
   });
 
   return {
